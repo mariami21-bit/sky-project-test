@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="page-header">
+    <h1>{{ title }}</h1>
+    <p>Define an upstream or downstream relationship between two teams.</p>
+</section>
+
+<a href="{% url 'dependency_list' %}" class="btn btn-primary" style="margin-bottom:20px; display:inline-block;">← Back to Dependencies</a>
+
+<div class="form-box">
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                {% for error in field.errors %}
+                    <p style="color:var(--danger); font-size:13px; margin-top:-12px; margin-bottom:8px;">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div style="display:flex; gap:12px; margin-top:8px;">
+            <button type="submit" class="btn btn-primary">{{ button }}</button>
+            <a href="{% url 'dependency_list' %}" class="btn btn-danger">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

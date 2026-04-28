@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky Engineering Portal</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">Open Sky</div>
+        <a href="#" class="nav-link {% if request.path == '/' %}active{% endif %}">Dashboard</a>
+        <a href="#" class="nav-link {% if '/teams/' in request.path %}active{% endif %}">Teams</a>
+        <a href="/organisation/" class="nav-link {% if '/organisation/' in request.path %}active{% endif %}">Organisation</a>
+        <a href="/messaging/" class="nav-link {% if '/messaging/' in request.path %}active{% endif %}">Messages</a>
+        <a href="/schedule/" class="nav-link {% if '/schedule/' in request.path %}active{% endif %}">Schedule</a>
+        {% if not user.is_authenticated %}
+            <a href="{% url 'login' %}" class="nav-link">Login</a>
+            <a href="{% url 'signup' %}" class="nav-link">Sign Up</a>
+        {% endif %}
+    </aside>
+
+    <main class="main-content">
+        {% if user.is_authenticated %}
+        <div style="text-align: right; margin-bottom: 16px;">
+            <span style="color: var(--text-muted); margin-right: 12px;">Hello, {{ user.username }}</span>
+            <a href="/logout/" class="btn btn-danger" style="font-size: 13px; padding: 6px 14px;">Logout</a>
+        </div>
+        {% endif %}
+
+        {% if messages %}
+        <ul style="list-style: none; padding: 0;">
+            {% for message in messages %}
+            <li class="badge {% if message.tags %}badge-{{ message.tags }}{% endif %}" style="margin-bottom: 8px;">
+                {{ message }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% block content %}
+        {% endblock content %}
+    </main>
+
+</body>
+</html>

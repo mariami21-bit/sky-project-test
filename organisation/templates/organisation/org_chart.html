@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="page-header">
+    <h1>Organisational Chart</h1>
+    <p>Visual overview of all departments, their teams, and team relationships.</p>
+</section>
+
+<div style="display:flex; gap:12px; margin-bottom:24px;">
+    <a href="{% url 'dependency_list' %}" class="btn btn-primary">Manage Dependencies</a>
+    <a href="{% url 'department_list' %}" class="btn btn-success">Departments</a>
+    <a href="{% url 'organisation_overview' %}" class="btn btn-primary">← Organisation</a>
+</div>
+
+<!-- Org Chart Tree -->
+<div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:32px;">
+    {% for item in chart_data %}
+    <div class="card" style="min-width:240px; flex:1;">
+        <!-- Department Box -->
+        <div style="background:var(--primary); color:white; padding:12px 14px; border-radius:8px; margin-bottom:14px;">
+            <div style="font-size:16px; font-weight:bold;">🏢 {{ item.dept.department_name }}</div>
+            {% if item.dept.department_head %}
+            <div style="font-size:13px; margin-top:4px; opacity:0.85;">
+                👤 {{ item.dept.department_head.get_full_name|default:item.dept.department_head.username }}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Teams under this department -->
+        {% if item.teams %}
+            {% for team in item.teams %}
+            <div style="background:var(--background); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:8px;">
+                <div style="font-weight:bold; color:var(--secondary);">{{ team.team_name }}</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                    {% if team.team_type %}Type: {{ team.team_type }}{% endif %}
+                    {% if team.team_leader %} · {{ team.team_leader.get_full_name|default:team.team_leader.username }}{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="color:var(--text-muted); font-size:13px; text-align:center;">No teams in this department.</p>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p style="color:var(--text-muted);">No departments found.</p>
+    {% endfor %}
+</div>
+
+<!-- Dependency Table -->
+{% if dep_pairs %}
+<section class="table-container">
+    <h2 style="color:var(--primary); margin-bottom:14px;">Team Dependencies</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Team</th>
+                <th>Relationship</th>
+                <th>Depends On</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dep in dep_pairs %}
+            <tr>
+                <td><strong>{{ dep.from }}</strong></td>
+                <td>
+                    <span class="badge {% if dep.type == 'upstream' %}badge-success{% else %}badge-warning{% endif %}">
+                        {{ dep.type|capfirst }}
+                    </span>
+                </td>
+                <td>{{ dep.to }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+
+{% endblock %}

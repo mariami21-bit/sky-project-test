@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="page-header">
+    <h1>Audit Log</h1>
+    <p>Last 100 create, update, and delete actions on departments and teams.</p>
+</section>
+
+<a href="{% url 'organisation_overview' %}" class="btn btn-primary" style="margin-bottom:20px; display:inline-block;">← Organisation</a>
+
+<section class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>Object</th>
+                <th>Name</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td style="font-size:13px; white-space:nowrap;">{{ log.timestamp|date:"d M Y H:i" }}</td>
+                <td>{{ log.user.username|default:"—" }}</td>
+                <td>
+                    <span class="badge
+                        {% if log.action == 'created' %}badge-success
+                        {% elif log.action == 'updated' %}badge-warning
+                        {% else %}badge-danger{% endif %}">
+                        {{ log.action|capfirst }}
+                    </span>
+                </td>
+                <td>{{ log.target_model }}</td>
+                <td>{{ log.target_name }}</td>
+                <td style="font-size:13px; color:var(--text-muted);">{{ log.details|default:"—" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No audit records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

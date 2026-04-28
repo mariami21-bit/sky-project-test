@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="page-header">
+    <h1>Organisation</h1>
+    <p>Overview of all departments, team types, and dependencies at Sky Engineering.</p>
+</section>
+
+<!-- Summary Cards -->
+<div class="card-grid">
+    <div class="card">
+        <h3>Departments</h3>
+        <p class="number">{{ total_departments }}</p>
+        <p>Active departments in the registry.</p>
+    </div>
+    <div class="card">
+        <h3>Total Teams</h3>
+        <p class="number">{{ total_teams }}</p>
+        <p>Engineering teams across all departments.</p>
+    </div>
+    <div class="card">
+        <h3>Team Types</h3>
+        <p class="number">{{ total_types }}</p>
+        <p>Distinct team classifications defined.</p>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div style="display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap;">
+    <a href="{% url 'department_list' %}" class="btn btn-primary">View Departments</a>
+    <a href="{% url 'teamtype_list' %}" class="btn btn-primary">Team Types</a>
+    <a href="{% url 'dependency_list' %}" class="btn btn-primary">Dependencies</a>
+    <a href="{% url 'org_chart' %}" class="btn btn-primary">Org Chart</a>
+    {% if user.is_staff %}
+    <a href="{% url 'audit_log' %}" class="btn btn-success">Audit Log</a>
+    {% endif %}
+</div>
+
+<!-- Department breakdown table -->
+<section class="table-container">
+    <h2 style="color:var(--primary); margin-bottom:14px;">Department Breakdown</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Department</th>
+                <th>Leader</th>
+                <th>Specialisation</th>
+                <th>Teams</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in dept_data %}
+            <tr>
+                <td><strong>{{ item.dept.department_name }}</strong></td>
+                <td>
+                    {% if item.dept.department_head %}
+                        {{ item.dept.department_head.get_full_name|default:item.dept.department_head.username }}
+                    {% else %}
+                        <span class="badge badge-warning">Not assigned</span>
+                    {% endif %}
+                </td>
+                <td>{{ item.dept.specialisation|default:"—"|truncatechars:60 }}</td>
+                <td>
+                    <span class="badge {% if item.team_count >= 3 %}badge-success{% else %}badge-warning{% endif %}">
+                        {{ item.team_count }} team{{ item.team_count|pluralize }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'department_detail' item.dept.pk %}" class="btn btn-primary" style="padding:6px 12px; font-size:13px;">View</a>
+                    {% if user.is_staff %}
+                    <a href="{% url 'department_edit' item.dept.pk %}" class="btn btn-success" style="padding:6px 12px; font-size:13px;">Edit</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No departments found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

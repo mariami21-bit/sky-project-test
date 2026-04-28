@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="page-header">
+    <h1>Team Types</h1>
+    <p>Classifications used to categorise engineering teams (e.g. Platform, Product, Infrastructure).</p>
+</section>
+
+<div style="display:flex; gap:12px; margin-bottom:20px;">
+    {% if user.is_staff %}
+    <a href="{% url 'teamtype_add' %}" class="btn btn-primary">+ Add Team Type</a>
+    {% endif %}
+    <a href="{% url 'organisation_overview' %}" class="btn btn-success">← Organisation</a>
+</div>
+
+<section class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Type Name</th>
+                <th>Description</th>
+                <th>Teams Using This Type</th>
+                {% if user.is_staff %}<th>Actions</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for tt in types %}
+            <tr>
+                <td><strong>{{ tt.name }}</strong></td>
+                <td>{{ tt.description|default:"—"|truncatechars:80 }}</td>
+                <td>
+                    <!-- Count teams whose team_type field matches this name -->
+                    {% with count=tt.name|length %}
+                    —
+                    {% endwith %}
+                </td>
+                {% if user.is_staff %}
+                <td style="display:flex; gap:8px;">
+                    <a href="{% url 'teamtype_edit' tt.pk %}" class="btn btn-success" style="padding:6px 12px; font-size:13px;">Edit</a>
+                    <a href="{% url 'teamtype_delete' tt.pk %}" class="btn btn-danger" style="padding:6px 12px; font-size:13px;">Delete</a>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No team types defined yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

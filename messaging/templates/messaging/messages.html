@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Messages</h1>
+    <p>Send and receive messages with your team members</p>
+</div>
+
+<!-- Compose New Message -->
+<div class="card" style="margin-bottom: 30px;">
+    <h2 style="color:#003b73; margin-bottom: 14px;">Compose New Message</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <label for="receiver">To (Username)</label>
+        <input type="text" id="receiver" name="receiver" placeholder="Enter username" required>
+        <label for="subject">Subject</label>
+        <input type="text" id="subject" name="subject" placeholder="Message subject" required>
+        <label for="body">Message</label>
+        <textarea id="body" name="body" rows="5" placeholder="Type your message here..." required></textarea>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+    </form>
+</div>
+
+<!-- Messages Table -->
+<div class="table-container">
+    <h2 style="color:#003b73; margin-bottom: 14px;">All Messages</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Status</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Subject</th>
+                <th>Message</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for msg in all_messages %}
+            <tr>
+                <td>
+                    {% if msg.sender == user %}
+                        <span class="badge badge-success">Sent</span>
+                    {% else %}
+                        <span class="badge badge-warning">Received</span>
+                    {% endif %}
+                </td>
+                <td><strong>{{ msg.sender.username }}</strong></td>
+                <td>{{ msg.receiver.username }}</td>
+                <td><strong>{{ msg.subject }}</strong></td>
+                <td>{{ msg.body|truncatechars:50 }}</td>
+                <td>{{ msg.sent_at|date:"M d, H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 40px;">
+                    No messages yet. Send your first message above!
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Message Stats -->
+<div class="card-grid" style="margin-top: 24px;">
+    <div class="card">
+        <h3>Total Messages</h3>
+        <p class="number">{{ all_messages|length }}</p>
+    </div>
+    <div class="card">
+        <h3>Sent</h3>
+        <p class="number">{{ sent_messages|length }}</p>
+    </div>
+    <div class="card">
+        <h3>Received</h3>
+        <p class="number">{{ received_messages|length }}</p>
+    </div>
+</div>
+
+{% endblock content %}

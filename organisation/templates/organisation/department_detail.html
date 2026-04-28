@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="page-header">
+    <h1>{{ dept.department_name }}</h1>
+    <p>
+        {% if dept.department_head %}
+            Led by {{ dept.department_head.get_full_name|default:dept.department_head.username }}
+        {% else %}
+            No department leader assigned.
+        {% endif %}
+    </p>
+</section>
+
+<div style="display:flex; gap:12px; margin-bottom:20px;">
+    <a href="{% url 'department_list' %}" class="btn btn-primary">← Departments</a>
+    {% if user.is_staff %}
+    <a href="{% url 'department_edit' dept.pk %}" class="btn btn-success">Edit Department</a>
+    <a href="{% url 'department_delete' dept.pk %}" class="btn btn-danger">Delete</a>
+    {% endif %}
+</div>
+
+<!-- Department Info Card -->
+<div class="card" style="max-width:700px; margin-bottom:24px;">
+    <h3>Details</h3>
+    <table style="margin-top:12px;">
+        <tr>
+            <td style="padding:8px; font-weight:bold; color:var(--primary); width:180px;">Department Name</td>
+            <td style="padding:8px;">{{ dept.department_name }}</td>
+        </tr>
+        <tr>
+            <td style="padding:8px; font-weight:bold; color:var(--primary);">Specialisation</td>
+            <td style="padding:8px;">{{ dept.specialisation|default:"Not specified" }}</td>
+        </tr>
+        <tr>
+            <td style="padding:8px; font-weight:bold; color:var(--primary);">Department Leader</td>
+            <td style="padding:8px;">
+                {% if dept.department_head %}
+                    {{ dept.department_head.get_full_name|default:dept.department_head.username }}
+                    ({{ dept.department_head.email }})
+                {% else %}
+                    <span class="badge badge-warning">Not assigned</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:8px; font-weight:bold; color:var(--primary);">Total Teams</td>
+            <td style="padding:8px;">
+                <span class="badge {% if teams.count >= 3 %}badge-success{% else %}badge-warning{% endif %}">
+                    {{ teams.count }} team{{ teams.count|pluralize }}
+                </span>
+                {% if teams.count < 3 %}
+                    <span style="color:var(--warning); font-size:13px; margin-left:8px;">⚠ Minimum 3 teams required</span>
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+</div>
+
+<!-- Teams in this department -->
+<section class="table-container">
+    <h2 style="color:var(--primary); margin-bottom:14px;">Teams in {{ dept.department_name }}</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Team Name</th>
+                <th>Type</th>
+                <th>Team Leader</th>
+                <th>Slack Channel</th>
+                <th>Repository</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for team in teams %}
+            <tr>
+                <td><strong>{{ team.team_name }}</strong></td>
+                <td>{{ team.team_type|default:"—" }}</td>
+                <td>
+                    {% if team.team_leader %}
+                        {{ team.team_leader.get_full_name|default:team.team_leader.username }}
+                    {% else %}
+                        <span class="badge badge-warning">No leader</span>
+                    {% endif %}
+                </td>
+                <td>{{ team.slack_channel|default:"—" }}</td>
+                <td>
+                    {% if team.code_repository %}
+                        <a href="{{ team.code_repository }}" target="_blank" class="btn btn-primary" style="padding:4px 10px; font-size:12px;">Repo ↗</a>
+                    {% else %}—{% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No teams in this department yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

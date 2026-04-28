@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/lemonadejs/dist/lemonade.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@calendarjs/ce/dist/index.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Material+Icons" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@calendarjs/ce/dist/style.css" />
+
+<style>
+    #schedule, #schedule2, #schedule3, #schedule4 { max-height: 400px; max-width: 1500px; overflow-y: auto; }
+    .month { border-bottom: 3px solid var(--border); margin-bottom: 10px; }
+</style>
+
+<section class="page-header">
+    <h1>Schedule Page</h1>
+</section>
+
+<div class="schedule-wrapper">
+
+    <div>
+        <!-- Calendar controls -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="calendar-row">
+                <div class="calendar-buttons">
+                    <a href="?view=today"><button class="btn btn-primary" type="button">Today</button></a>
+                    <a href="?view=week"><button class="btn btn-primary" type="button">Weekly</button></a>
+                    <a href="?view=month"><button class="btn btn-primary" type="button">Month</button></a>
+                </div>
+                <span id="current-month-year" style="color: var(--text-muted); font-weight: bold;"></span>
+                <script>
+                    const now = new Date();
+                    const options = { month: 'long', year: 'numeric' };
+                    document.getElementById('current-month-year').textContent = now.toLocaleDateString('en-GB', options);
+                </script>
+            </div>
+        </div>
+
+        <!-- Calendar display -->
+        <script id="meeting-data" type="application/json">{{ meeting_data_json|safe }}</script>
+
+        <div class="card" style="margin-bottom: 20px; overflow-x: auto;">
+            <div id="schedule" class="{{ view_type }}"></div>
+            <div id="schedule2" class="{{ view_type }}"></div>
+            <div id="schedule3" class="{{ view_type }}"></div>
+            <div id="schedule4" class="{{ view_type }}"></div>
+        </div>
+
+        <script>
+        window.onload = function() {
+            const { Schedule } = calendarjs;
+            var meetingData = JSON.parse(document.querySelector('#meeting-data').textContent);
+            var viewType = '{{ view_type }}';
+
+            if (viewType === 'month') {
+                var weeks = JSON.parse('{{ month_weeks|safe }}');
+                Schedule(document.querySelector('#schedule'), {
+                    type: 'week',
+                    value: weeks[0],
+                    data: meetingData,
+                });
+                if (weeks.length > 1) {
+                    Schedule(document.querySelector('#schedule2'), {
+                        type: 'week', value: weeks[1], data: meetingData,
+                    });
+                }
+                if (weeks.length > 2) {
+                    Schedule(document.querySelector('#schedule3'), {
+                        type: 'week', value: weeks[2], data: meetingData,
+                    });
+                }
+                if (weeks.length > 3) {
+                    Schedule(document.querySelector('#schedule4'), {
+                        type: 'week', value: weeks[3], data: meetingData,
+                    });
+                }
+            } else {
+                var today = new Date().toISOString().split('T')[0];
+                Schedule(document.querySelector('#schedule'), {
+                    type: viewType, value: today, data: meetingData,
+                });
+            }
+        };
+        </script>
+
+        <!-- Meeting form -->
+        <div class="form-box" style="max-width: 100%;">
+            <h2 style="color: var(--primary); margin-bottom: 14px;">Scheduling a Meeting</h2>
+
+            <form id="meeting-form" action="" method="POST">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <p>
+                    <label for="participants">Participants:</label>
+                    <select id="participants" name="participants" multiple required>
+                        <option value="">-- Select a participant --</option>
+                        {% for user in all_users %}
+                        <option value="{{ user.username }}">{{ user.first_name }} {{ user.last_name }}</option>
+                        {% endfor %}
+                    </select>
+                </p>
+                <button class="btn btn-success" type="submit">+ Schedule Meeting</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Upcoming meetings sidebar -->
+    <div>
+        <div class="card">
+            <h3>Upcoming Meetings</h3>
+
+            {% for meeting in meetings %}
+            <div style="border-bottom: 1px solid var(--border); padding: 12px 0;">
+                <p><strong>{{ meeting.subject }}</strong></p>
+                <p style="color: var(--text-muted); font-size: 14px;">
+                    {{ meeting.time }} &middot; {{ meeting.date }}
+                </p>
+                <p style="font-size: 14px;">Platform: {{ meeting.platform }}</p>
+                <p style="font-size: 14px;">Recurrence: {{ meeting.recurrence_type }}</p>
+                <p style="font-size: 14px;">
+                    Participants:
+                    {% for attendance in meeting.meetingattendance_set.all %}
+                    {{ attendance.user.first_name }} {{ attendance.user.last_name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                    None
+                    {% endfor %}
+                </p>
+                {% if user.is_authenticated and user == meeting.created_by or user.is_staff %}
+                <p style="margin-top: 8px;">
+                    <a href="{% url 'edit_meeting' meeting.meeting_id %}" class="btn btn-primary" style="font-size: 13px; padding: 6px 12px;">Edit</a>
+                    <a href="{% url 'delete_meeting' meeting.meeting_id %}" class="btn btn-danger" style="font-size: 13px; padding: 6px 12px;">Cancel</a>
+                </p>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p style="color: var(--text-muted);">No upcoming meetings yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock content %}

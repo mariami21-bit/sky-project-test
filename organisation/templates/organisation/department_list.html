@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="page-header">
+    <h1>Departments</h1>
+    <p>All engineering departments at Sky. Each department must have at least 3 teams.</p>
+</section>
+
+<div style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; align-items:center;">
+    <a href="{% url 'department_add' %}" class="btn btn-primary">+ Add Department</a>
+    <a href="{% url 'organisation_overview' %}" class="btn btn-success">← Organisation</a>
+
+    <!-- Search -->
+    <form method="GET" style="display:flex; gap:8px; margin-left:auto;">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search departments…" style="width:220px; margin-bottom:0;">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if query %}<a href="{% url 'department_list' %}" class="btn btn-danger">Clear</a>{% endif %}
+    </form>
+</div>
+
+<section class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Department Name</th>
+                <th>Department Leader</th>
+                <th>Specialisation</th>
+                <th>Teams</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dept in departments %}
+            <tr>
+                <td><strong>{{ dept.department_name }}</strong></td>
+                <td>
+                    {% if dept.department_head %}
+                        {{ dept.department_head.get_full_name|default:dept.department_head.username }}
+                    {% else %}
+                        <span class="badge badge-warning">Not assigned</span>
+                    {% endif %}
+                </td>
+                <td>{{ dept.specialisation|default:"—"|truncatechars:60 }}</td>
+                <td>{{ dept.team_set.count }}</td>
+                <td style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="{% url 'department_detail' dept.pk %}" class="btn btn-primary" style="padding:6px 12px; font-size:13px;">View</a>
+                    {% if user.is_staff %}
+                    <a href="{% url 'department_edit' dept.pk %}" class="btn btn-success" style="padding:6px 12px; font-size:13px;">Edit</a>
+                    <a href="{% url 'department_delete' dept.pk %}" class="btn btn-danger" style="padding:6px 12px; font-size:13px;">Delete</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">
+                {% if query %}No departments matching "{{ query }}".{% else %}No departments yet.{% endif %}
+            </td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

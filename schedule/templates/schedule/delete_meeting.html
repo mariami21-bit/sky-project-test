@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Delete Meeting</h1>
+</section>
+
+<div class="form-box">
+    <form method="POST">
+        {% csrf_token %}
+        <p style="margin-bottom: 16px;">Are you sure you want to delete "{{ meeting.subject }}"?</p>
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a href="{% url 'schedule' %}" class="btn btn-primary" style="margin-left: 8px;">Cancel</a>
+    </form>
+</div>
+{% endblock content %}

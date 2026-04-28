@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="page-header">
+    <h1>Team Dependencies</h1>
+    <p>Upstream and downstream relationships between engineering teams.</p>
+</section>
+
+<div style="display:flex; gap:12px; margin-bottom:20px;">
+    <a href="{% url 'dependency_add' %}" class="btn btn-primary">+ Add Dependency</a>
+    <a href="{% url 'org_chart' %}" class="btn btn-success">View Org Chart</a>
+    <a href="{% url 'organisation_overview' %}" class="btn btn-primary">← Organisation</a>
+</div>
+
+<section class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Team</th>
+                <th>Type</th>
+                <th>Depends On</th>
+                <th>Notes</th>
+                {% if user.is_staff %}<th>Actions</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for dep in deps %}
+            <tr>
+                <td><strong>{{ dep.team.team_name }}</strong></td>
+                <td>
+                    <span class="badge {% if dep.dependency_type == 'upstream' %}badge-success{% else %}badge-warning{% endif %}">
+                        {{ dep.dependency_type|capfirst }}
+                    </span>
+                </td>
+                <td>{{ dep.depends_on_team.team_name }}</td>
+                <td>{{ dep.description|default:"—"|truncatechars:60 }}</td>
+                {% if user.is_staff %}
+                <td>
+                    <a href="{% url 'dependency_delete' dep.pk %}" class="btn btn-danger" style="padding:6px 12px; font-size:13px;">Remove</a>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No dependencies defined yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

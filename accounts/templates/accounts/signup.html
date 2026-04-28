@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sky Engineering Portal</title>
+</head>
+
+<body>
+    {% load static %}
+    <style>
+        .signup-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            font-family: Arial, sans-serif;
+        }
+
+        .signup-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 450px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+
+        .signup-logo {
+            width: 120px;
+            margin-bottom: 5px;
+        }
+
+        .signup-subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .signup-card label {
+            display: block;
+            text-align: left;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .signup-card input[type="text"],
+        .signup-card input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        .signup-card input:focus {
+            outline: none;
+            border-color: #00b4d8;
+        }
+
+        .signup-card ul {
+            text-align: left;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .signup-btn {
+            width: 100%;
+            padding: 14px;
+            background: #00b4d8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .signup-btn:hover {
+            background: #0096b7;
+        }
+
+        .signup-links {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .signup-links a {
+            color: #00b4d8;
+            text-decoration: none;
+        }
+
+        .signup-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+    <div class="signup-container">
+        <div class="signup-card">
+            <img src="{% static 'Sky_Logo.jpg' %}" alt="OpenSky Logo" class="signup-logo">
+            <p class="signup-subtitle">Create Your Account</p>
+
+            <form method="POST">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="signup-btn">Sign Up</button>
+            </form>
+
+            <div class="signup-links">
+                <p>Already have an account? <a href="{% url 'login' %}">Log In</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

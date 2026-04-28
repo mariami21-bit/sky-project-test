@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-header">
+    <h1>Edit Meeting: {{ meeting.subject }}</h1>
+</section>
+
+<div class="form-box" style="max-width: 100%;">
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <p>
+            <label for="participants">Participants:</label>
+            <select id="participants" name="participants" multiple required>
+                {% for u in all_users %}
+                <option value="{{ u.username }}" {% if u in current_participants %}selected{% endif %}>{{ u.first_name }} {{ u.last_name }}</option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <button type="submit" class="btn btn-success">Save Changes</button>
+        <a href="{% url 'schedule' %}" class="btn btn-primary" style="margin-left: 8px;">Cancel</a>
+    </form>
+</div>
+{% endblock content %}
